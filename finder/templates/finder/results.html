@@ -1,0 +1,136 @@
+{% extends "finder/base.html" %}
+
+{% block content %}
+<div class="w-full py-2 space-y-5 slide-up-in">
+
+  <!-- Top Match Card -->
+  <div class="rounded-3xl p-6 bg-gradient-to-br from-emerald-950/80 via-slate-900 to-slate-900 border border-emerald-400/55 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-extrabold">
+        {{ top_match.faculty }} • {{ top_match.archetype }}
+      </span>
+      <span class="text-3xl font-black text-emerald-400">{{ top_match.match_pct }}%</span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="text-5xl">{{ top_match.emoji }}</span>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">{{ top_match.name }}</h1>
+        <div class="text-xs font-bold text-slate-300 mt-1">
+          {{ profile_emoji }} {% if lang == 'pl' %}Dopasowano pod profil:{% else %}Matched for:{% endif %} {{ profile_name }}
+        </div>
+      </div>
+    </div>
+
+    <p class="text-base text-slate-200 leading-relaxed">{{ top_match.vibe }}</p>
+
+    <div class="flex flex-wrap gap-2">
+      {% for tool in top_match.tools %}
+        <span class="px-3 py-1 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-200">{{ tool }}</span>
+      {% endfor %}
+    </div>
+
+    <!-- AI-DRIVEN FIRST-TASTE EXERCISE CTA -->
+    <div class="rounded-2xl p-4 sm:p-5 bg-slate-950/85 border border-emerald-400/60 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-black uppercase tracking-wider text-emerald-300">
+          🤖 {% if lang == 'pl' %}Chcesz poczuć, jak to jest na tym kierunku?{% else %}Want a first taste of this major?{% endif %}
+        </span>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {% if has_live_ai %}bg-emerald-500/20 text-emerald-300{% else %}bg-amber-500/20 text-amber-300{% endif %}">
+          {% if has_live_ai %}✨ Gemini AI{% else %}⚡ AI Lab{% endif %}
+        </span>
+      </div>
+      <p class="text-sm text-slate-200 leading-relaxed">
+        {% if lang == 'pl' %}
+          Zero stresu, jeśli jeszcze tego nie umiesz! Dostaniesz 20-sekundową ściągawkę od zera, proste wyjaśnienia, podpowiedzi AI i darmowe narzędzia na start.
+        {% else %}
+          Zero experience needed! Includes a 20-second plain-English crash course, mini-glossary, hints, AI explanations, and free starter tools.
+        {% endif %}
+      </p>
+      <a href="{% url 'ai_exercise' top_match.slug %}"
+         class="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-slate-950 font-black text-sm sm:text-base tracking-wide shadow-lg shadow-emerald-500/25 transition">
+        <span>⚡ {% if lang == 'pl' %}Odpal zadanie AI + Narzędzia Startowe{% else %}Launch AI Exercise + Starter Tools{% endif %}</span>
+        <span>→</span>
+      </a>
+    </div>
+
+    <!-- Quick Preview of Starter Links right on Results -->
+    <div class="space-y-2 pt-1">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+        🔗 {% if lang == 'pl' %}Zacznij tworzyć już teraz (darmowe źródła):{% else %}Start creating right now (free tools & links):{% endif %}
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        {% for res in top_match.resources %}
+          <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer"
+             class="group flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/60 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[10px] font-black uppercase">{{ res.category }}</span>
+                <span class="text-sm font-extrabold text-white truncate">{{ res.title }}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5 line-clamp-1">{{ res.desc }}</p>
+            </div>
+            <span class="text-amber-300 font-black text-sm shrink-0 group-hover:translate-x-0.5 transition">↗</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Runner-ups -->
+  <div class="space-y-2.5">
+    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">
+      {% if lang == 'pl' %}Blisko podium (kliknij, żeby przetestować w AI):{% else %}Close runner-ups (tap to try their AI exercise):{% endif %}
+    </div>
+    {% for item in runners_up %}
+      <a href="{% url 'ai_exercise' item.slug %}"
+         class="group rounded-2xl p-4 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400/60 flex items-center justify-between gap-3 transition">
+        <div class="min-w-0">
+          <div class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>{{ item.emoji }}</span>
+            <span class="truncate">{{ item.name }}</span>
+            <span class="text-xs text-slate-400 font-bold">({{ item.faculty }})</span>
+          </div>
+          <div class="text-xs sm:text-sm text-cyan-300 mt-0.5 font-bold group-hover:translate-x-0.5 transition">
+            🤖 {% if lang == 'pl' %}Zadanie AI + Narzędzia Startowe →{% else %}AI Exercise + Starter Tools →{% endif %}
+          </div>
+        </div>
+        <span class="text-xl font-black text-cyan-400 shrink-0">{{ item.match_pct }}%</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-2 gap-3 pt-1">
+    <a href="{% url 'reset' %}"
+       class="text-center py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm transition">
+      ↻ {% if lang == 'pl' %}Od nowa{% else %}Start Over{% endif %}
+    </a>
+    <a href="{% url 'all_majors' %}"
+       class="text-center py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-bold text-sm transition">
+      🎓 {% if lang == 'pl' %}Wszystkie 11{% else %}All 11 Majors{% endif %}
+    </a>
+  </div>
+</div>
+
+{{ motivations_json|json_script:"motivations-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const motivations = JSON.parse(document.getElementById("motivations-data").textContent);
+  const motivationEl = document.getElementById("motivation-text");
+  let idx = Math.floor(Math.random() * Math.max(1, motivations.length));
+
+  function cycle() {
+    if (!motivations.length) return;
+    motivationEl.style.opacity = "0";
+    setTimeout(() => {
+      motivationEl.textContent = motivations[idx % motivations.length];
+      motivationEl.style.opacity = "1";
+      idx++;
+    }, 180);
+  }
+  cycle();
+  setInterval(cycle, 5500);
+</script>
+{% endblock %}

@@ -1,0 +1,486 @@
+{% extends "finder/base.html" %}
+
+{% block content %}
+<div class="w-full py-2 space-y-4 slide-up-in">
+
+  <!-- Header Row -->
+  <div class="flex items-center justify-between gap-2 text-sm">
+    <a href="{% url 'results' %}" class="text-slate-300 hover:text-white font-bold transition">
+      ← {% if lang == 'pl' %}Wyniki{% else %}Results{% endif %}
+    </a>
+    <div class="font-extrabold text-emerald-300 flex items-center gap-1.5 truncate">
+      <span>{{ major.emoji }}</span>
+      <span class="truncate">{{ major.name }}</span>
+    </div>
+    <span id="xp-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-black text-xs shrink-0 transition-transform">0 XP</span>
+  </div>
+
+  <!-- Profile + AI Engine Status Pill -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-900 border border-slate-800 text-xs font-bold">
+    <span class="text-slate-200">{{ profile_emoji }} {{ profile_name }}</span>
+    <span id="ai-mode-pill" class="px-2.5 py-0.5 rounded-full {% if has_live_ai %}bg-emerald-500/20 text-emerald-300{% else %}bg-amber-500/20 text-amber-200{% endif %}">
+      {% if has_live_ai %}✨ Live Gemini AI{% else %}⚡ Demo Mode (set GEMINI_API_KEY){% endif %}
+    </span>
+  </div>
+
+  <!-- AI Exercise Card -->
+  <section class="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/60 border border-cyan-400/50 shadow-2xl space-y-4">
+
+    <div id="loading-state" class="py-10 text-center space-y-3">
+      <div class="inline-block w-10 h-10 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-base font-bold text-emerald-200">
+        {% if lang == 'pl' %}AI przygotowuje prostą ściągawkę i zadanie pod Twój profil...{% else %}AI is building a beginner-friendly guide & task for your profile...{% endif %}
+      </p>
+    </div>
+
+    <div id="exercise-content" class="hidden space-y-4">
+      <!-- Top Row: Badge + New Task -->
+      <div class="flex items-center justify-between gap-2">
+        <span id="ex-badge" class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-extrabold uppercase tracking-wider"></span>
+        <button onclick="loadExercise(currentRound + 1)"
+                class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition">
+          🎲 {% if lang == 'pl' %}Nowe zadanie AI{% else %}New AI Task{% endif %}
+        </button>
+      </div>
+
+      <!-- Reassuring Zero-Experience Banner -->
+      <div id="ex-zero-banner" class="rounded-2xl px-3.5 py-2.5 bg-emerald-500/10 border border-emerald-400/35 flex items-start gap-2.5 text-xs sm:text-sm text-emerald-100 leading-snug">
+        <span class="text-base shrink-0">🌱</span>
+        <p id="ex-zero-note" class="font-semibold"></p>
+      </div>
+
+      <h1 id="ex-title" class="text-xl sm:text-2xl font-black text-white leading-snug"></h1>
+
+      <!-- STEP 1: 20-SECOND CRASH COURSE (TEACH BEFORE TESTING!) -->
+      <div id="explainer-box" class="rounded-2xl p-4 bg-slate-950/90 border border-cyan-400/45 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-cyan-300">
+            📘 {% if lang == 'pl' %}Krok 1 • 20-sekundowa ściągawka (zanim zgadniesz!){% else %}Step 1 • 20-Second Crash Course (read first!){% endif %}
+          </span>
+        </div>
+        <p id="ex-quick-explainer" class="text-sm sm:text-[15px] text-slate-100 leading-relaxed"></p>
+
+        <!-- Jargon Buster Mini-Glossary -->
+        <div id="jargon-wrap" class="hidden pt-2 border-t border-slate-800 space-y-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            🔑 {% if lang == 'pl' %}Mini-słowniczek pojęć z tego zadania:{% else %}Mini-glossary for this task:{% endif %}
+          </div>
+          <div id="ex-jargon" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- STEP 2: THE LAB CHALLENGE -->
+      <div class="space-y-3 pt-1">
+        <div class="text-xs font-black uppercase tracking-wider text-amber-300">
+          🧪 {% if lang == 'pl' %}Krok 2 • Twoje mini-zadanie z labów PB{% else %}Step 2 • Your PB Mini Lab Challenge{% endif %}
+        </div>
+        <p id="ex-briefing" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+
+        <pre id="ex-snippet" class="rounded-2xl p-4 bg-slate-950 border border-slate-700 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+
+        <!-- Toggleable Plain-Language Snippet Translation -->
+        <div id="walkthrough-wrap" class="hidden">
+          <button type="button" id="toggle-walkthrough-btn" onclick="toggleWalkthrough()"
+                  class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-cyan-200 transition">
+            <span>🔍 {% if lang == 'pl' %}Przetłumacz ten zapis linijka po linijce na ludzki{% else %}Translate this snippet line-by-line into plain English{% endif %}</span>
+            <span id="walkthrough-arrow">▼</span>
+          </button>
+          <ul id="ex-walkthrough" class="hidden mt-2 rounded-2xl p-3.5 bg-slate-950/90 border border-cyan-500/30 space-y-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed"></ul>
+        </div>
+
+        <p id="ex-question" class="text-base font-extrabold text-white pt-1"></p>
+
+        <!-- Beginner Safety-Net Row: Hint + Explain Simpler (ELI5) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="hint-btn" onclick="toggleHint()"
+                  class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-extrabold text-amber-200 transition text-center">
+            💡 {% if lang == 'pl' %}Pokaż podpowiedź{% else %}Need a Hint?{% endif %}
+          </button>
+          <button type="button" id="eli5-btn" onclick="requestSimplerExplanation()"
+                  class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/45 text-xs font-extrabold text-indigo-200 transition text-center">
+            🧩 {% if lang == 'pl' %}Wytłumacz jeszcze prościej{% else %}Explain Even Simpler{% endif %}
+          </button>
+        </div>
+
+        <div id="hint-box" class="hidden rounded-2xl p-3.5 bg-amber-950/50 border border-amber-400/45 text-xs sm:text-sm text-amber-100 leading-relaxed"></div>
+        <div id="eli5-box" class="hidden rounded-2xl p-3.5 bg-indigo-950/60 border border-indigo-400/50 text-xs sm:text-sm text-indigo-100 leading-relaxed"></div>
+
+        <!-- Multiple Choice Options -->
+        <div id="ex-options" class="space-y-2.5 pt-1"></div>
+
+        <!-- Immediate Option Feedback -->
+        <div id="ex-feedback" class="hidden rounded-2xl p-4 text-sm font-semibold leading-relaxed border"></div>
+
+        <!-- Post-Answer Step-by-Step Deep Explanation -->
+        <div id="deep-explain-box" class="hidden rounded-2xl p-4 bg-slate-950/90 border border-emerald-400/45 space-y-1.5">
+          <div class="text-xs font-black uppercase tracking-wider text-emerald-300">
+            📖 {% if lang == 'pl' %}Krok po kroku — dlaczego tak to działa:{% else %}Step-by-step — why it works this way:{% endif %}
+          </div>
+          <p id="ex-deep-explain" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Pitch Your Own Fix / Ask AI Mentor -->
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+          💬 {% if lang == 'pl' %}Masz pytanie albo własny pomysł? Zapytaj AI Mentora:{% else %}Still curious or have your own idea? Ask the AI Mentor:{% endif %}
+        </label>
+        <div class="flex gap-2">
+          <input id="custom-idea-input" type="text" maxlength="250"
+                 placeholder="{% if lang == 'pl' %}Np. czemu to tak działa albo co gdybyśmy...{% else %}E.g. why does that happen, or what if we...{% endif %}"
+                 class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500" />
+          <button id="send-idea-btn" onclick="submitCustomIdea()"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm shrink-0 transition">
+            {% if lang == 'pl' %}Wyślij{% else %}Send{% endif %}
+          </button>
+        </div>
+        <div id="mentor-reply" class="hidden rounded-2xl p-3.5 bg-indigo-950/60 border border-indigo-400/50 text-sm text-indigo-100 leading-relaxed"></div>
+      </div>
+
+      <!-- Weekend Micro-Project Spark -->
+      <div id="weekend-box" class="rounded-2xl p-4 bg-slate-950/90 border border-amber-400/50 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300">
+            🛠️ {% if lang == 'pl' %}Spróbuj w 15 minut w domu (dla początkujących):{% else %}Try this 15-min beginner build at home:{% endif %}
+          </span>
+          <span class="text-xs font-bold text-slate-300">
+            🔥 <span id="builders-count">{{ major.builders_count }}</span>
+          </span>
+        </div>
+        <div id="spark-title" class="text-base font-extrabold text-white"></div>
+        <ol id="spark-steps" class="list-decimal list-inside space-y-1 text-sm text-slate-200"></ol>
+
+        <button id="commit-btn" onclick="commitProject()"
+                class="w-full mt-2 py-3 rounded-xl font-black text-sm tracking-wide transition active:scale-[0.98] {% if major.already_committed %}bg-emerald-500/20 border border-emerald-400 text-emerald-300{% else %}bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg{% endif %}">
+          {% if major.already_committed %}
+            ✅ {% if lang == 'pl' %}Misja przyjęta — odpal narzędzia poniżej!{% else %}Challenge Accepted — Open Tools Below!{% endif %}
+          {% else %}
+            🚀 {% if lang == 'pl' %}Biorę ten projekt! (+100 XP){% else %}I'm building this! (+100 XP){% endif %}
+          {% endif %}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURATED STARTER TOOLS, SOURCES & PB LINKS -->
+  <section class="rounded-3xl p-5 bg-slate-900 border border-amber-400/40 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-black uppercase tracking-wider text-amber-300">
+        🔗 {% if lang == 'pl' %}Narzędzia, symulatory i źródła na start{% else %}Starter Tools, Simulators & Sources{% endif %}
+      </h2>
+      <span class="text-[11px] font-bold text-slate-400">100% Free</span>
+    </div>
+    <p class="text-xs sm:text-sm text-slate-300">
+      {% if lang == 'pl' %}
+        Kliknij dowolny link poniżej, aby od razu bez stresu wypróbować w praktyce to, czego uczysz się na {{ major.name }}:
+      {% else %}
+        Tap any link below to try out {{ major.name }} hands-on with zero setup stress:
+      {% endif %}
+    </p>
+    <div class="space-y-2.5">
+      {% for res in major.resources %}
+        <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer"
+           class="group block p-3.5 rounded-2xl bg-slate-950/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/60 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[10px] font-black uppercase tracking-wide">
+              {{ res.category }}
+            </span>
+            <span class="text-xs font-extrabold text-emerald-300 group-hover:translate-x-0.5 transition">
+              {% if lang == 'pl' %}Otwórz ↗{% else %}Open ↗{% endif %}
+            </span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-white mt-1">{{ res.title }}</div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">{{ res.desc }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Compact Opportunities Card -->
+  <section class="rounded-3xl p-5 bg-slate-900 border border-slate-800 space-y-3">
+    <h2 class="text-sm font-black uppercase tracking-wider text-emerald-300">
+      🏆 {% if lang == 'pl' %}Kariera i koła naukowe na PB{% else %}Careers & PB Student Clubs{% endif %}
+    </h2>
+    <div class="flex flex-wrap gap-2">
+      {% for career in major.careers %}
+        <span class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">💼 {{ career }}</span>
+      {% endfor %}
+    </div>
+    <div class="space-y-1.5 pt-1">
+      {% for club in major.clubs %}
+        <div class="text-sm text-emerald-200 font-semibold">⚡ {{ club }}</div>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+
+{{ motivations_json|json_script:"motivations-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const motivations = JSON.parse(document.getElementById("motivations-data").textContent);
+  const csrfToken = "{{ csrf_token }}";
+  const isPL = "{{ lang }}" === "pl";
+  const generateUrl = "{% url 'api_generate_exercise' major.slug %}";
+  const evaluateUrl = "{% url 'api_evaluate_idea' major.slug %}";
+  const explainUrl = "{% url 'api_explain_simpler' major.slug %}";
+  const commitUrl = "{% url 'commit_project' major.slug %}";
+
+  let currentRound = 1;
+  let currentEx = null;
+  let xp = 25;
+  let solvedThisRound = false;
+  let committed = {{ major.already_committed|yesno:"true,false" }};
+
+  const xpBadge = document.getElementById("xp-badge");
+  const loadingEl = document.getElementById("loading-state");
+  const contentEl = document.getElementById("exercise-content");
+
+  function addXP(pts) {
+    xp += pts;
+    xpBadge.textContent = `${xp} XP`;
+    xpBadge.classList.add("scale-125");
+    setTimeout(() => xpBadge.classList.remove("scale-125"), 250);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function toggleWalkthrough() {
+    const list = document.getElementById("ex-walkthrough");
+    const arrow = document.getElementById("walkthrough-arrow");
+    const hidden = list.classList.toggle("hidden");
+    arrow.textContent = hidden ? "▼" : "▲";
+  }
+
+  function toggleHint() {
+    const box = document.getElementById("hint-box");
+    if (!currentEx || !currentEx.hint) return;
+    box.textContent = "💡 " + currentEx.hint;
+    box.classList.toggle("hidden");
+  }
+
+  async function requestSimplerExplanation() {
+    if (!currentEx) return;
+    const btn = document.getElementById("eli5-btn");
+    const box = document.getElementById("eli5-box");
+
+    btn.disabled = true;
+    btn.textContent = isPL ? "🧩 Tłumaczę najprościej jak się da..." : "🧩 Simplifying...";
+
+    try {
+      const res = await fetch(explainUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+        body: JSON.stringify({
+          title: currentEx.title || "",
+          briefing: currentEx.briefing || "",
+          snippet: currentEx.snippet || "",
+          eli5_fallback: currentEx.eli5_analogy || "",
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && data.explanation) {
+        box.innerHTML = `<div class="text-[11px] font-black uppercase tracking-wider text-indigo-300 mb-1">🧩 ${isPL ? "Wersja na prosty przykład z życia:" : "Plain everyday analogy:"}</div><div>${escapeHtml(data.explanation)}</div>`;
+        box.classList.remove("hidden");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = isPL ? "🧩 Wytłumacz jeszcze prościej" : "🧩 Explain Even Simpler";
+    }
+  }
+
+  async function loadExercise(roundNum) {
+    currentRound = roundNum;
+    solvedThisRound = false;
+    loadingEl.classList.remove("hidden");
+    contentEl.classList.add("hidden");
+    document.getElementById("ex-feedback").classList.add("hidden");
+    document.getElementById("deep-explain-box").classList.add("hidden");
+    document.getElementById("hint-box").classList.add("hidden");
+    document.getElementById("eli5-box").classList.add("hidden");
+    document.getElementById("mentor-reply").classList.add("hidden");
+    document.getElementById("ex-walkthrough").classList.add("hidden");
+    document.getElementById("walkthrough-arrow").textContent = "▼";
+    document.getElementById("custom-idea-input").value = "";
+
+    const res = await fetch(generateUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+      body: JSON.stringify({ round: roundNum }),
+    });
+    const data = await res.json();
+    const ex = data.exercise;
+    currentEx = ex;
+
+    document.getElementById("ex-badge").textContent = ex.lab_badge || `Lab #${roundNum}`;
+    document.getElementById("ex-zero-note").textContent =
+      ex.zero_experience_note ||
+      (isPL
+        ? "Zero doświadczenia? Spokojnie — na PB wszystkiego uczysz się od zera na 1. roku!"
+        : "Zero experience? Totally fine — PB teaches this from scratch in Year 1!");
+
+    document.getElementById("ex-title").textContent = ex.title || "";
+
+    // 20-second crash course
+    const explainerBox = document.getElementById("explainer-box");
+    const explainerEl = document.getElementById("ex-quick-explainer");
+    explainerEl.textContent = ex.quick_explainer || "";
+    explainerBox.classList.toggle("hidden", !ex.quick_explainer && !(ex.jargon_buster && ex.jargon_buster.length));
+
+    // Jargon buster
+    const jargonWrap = document.getElementById("jargon-wrap");
+    const jargonEl = document.getElementById("ex-jargon");
+    jargonEl.innerHTML = "";
+    if (Array.isArray(ex.jargon_buster) && ex.jargon_buster.length) {
+      ex.jargon_buster.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "rounded-xl px-3 py-2 bg-slate-900/90 border border-slate-800 text-xs sm:text-sm leading-snug";
+        row.innerHTML = `<span class="font-mono font-bold text-cyan-300">${escapeHtml(item.term)}</span> <span class="text-slate-400">→</span> <span class="text-slate-200">${escapeHtml(item.meaning)}</span>`;
+        jargonEl.appendChild(row);
+      });
+      jargonWrap.classList.remove("hidden");
+    } else {
+      jargonWrap.classList.add("hidden");
+    }
+
+    document.getElementById("ex-briefing").textContent = ex.briefing || "";
+    document.getElementById("ex-snippet").textContent = ex.snippet || "";
+    document.getElementById("ex-snippet").classList.toggle("hidden", !ex.snippet);
+
+    // Line-by-line snippet walkthrough
+    const walkWrap = document.getElementById("walkthrough-wrap");
+    const walkEl = document.getElementById("ex-walkthrough");
+    walkEl.innerHTML = "";
+    if (Array.isArray(ex.snippet_walkthrough) && ex.snippet_walkthrough.length) {
+      ex.snippet_walkthrough.forEach((line) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-2";
+        li.innerHTML = `<span class="text-cyan-400 font-black">▸</span><span>${escapeHtml(line)}</span>`;
+        walkEl.appendChild(li);
+      });
+      walkWrap.classList.remove("hidden");
+    } else {
+      walkWrap.classList.add("hidden");
+    }
+
+    document.getElementById("ex-question").textContent = ex.question || "";
+    document.getElementById("hint-btn").classList.toggle("hidden", !ex.hint);
+
+    const modePill = document.getElementById("ai-mode-pill");
+    if (ex.ai_mode === "live") {
+      modePill.textContent = `✨ Live AI (${ex.model_name || "Gemini"})`;
+      modePill.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
+    }
+
+    const optsEl = document.getElementById("ex-options");
+    const fbEl = document.getElementById("ex-feedback");
+    const deepBox = document.getElementById("deep-explain-box");
+    const deepText = document.getElementById("ex-deep-explain");
+    optsEl.innerHTML = "";
+
+    (ex.options || []).forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "w-full text-left px-4 py-3.5 rounded-2xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700 text-sm sm:text-base font-bold text-slate-100 transition active:scale-[0.98]";
+      btn.textContent = opt.label;
+      btn.addEventListener("click", () => {
+        fbEl.classList.remove("hidden");
+        if (opt.correct) {
+          btn.className = "w-full text-left px-4 py-3.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-sm sm:text-base font-extrabold text-emerald-100";
+          fbEl.className = "rounded-2xl p-4 text-sm font-semibold leading-relaxed border bg-emerald-950/70 border-emerald-400/60 text-emerald-100";
+          fbEl.textContent = "✅ " + opt.feedback;
+          if (!solvedThisRound) {
+            solvedThisRound = true;
+            addXP(50);
+            window.flashMotivation(
+              isPL ? "+50 XP! Widzisz? Wystarczy dobra intuicja — reszty nauczysz się na PB!" : "+50 XP! See? Good intuition is all you need to start—PB teaches the rest!",
+              "🔥"
+            );
+          }
+        } else {
+          btn.className = "w-full text-left px-4 py-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/60 text-sm sm:text-base font-bold text-rose-100 animate-shake";
+          fbEl.className = "rounded-2xl p-4 text-sm font-semibold leading-relaxed border bg-rose-950/60 border-rose-500/50 text-rose-100";
+          fbEl.textContent = "💡 " + opt.feedback;
+        }
+
+        // Always show the step-by-step explanation after an attempt so beginners learn WHY
+        if (ex.deep_explanation) {
+          deepText.textContent = ex.deep_explanation;
+          deepBox.classList.remove("hidden");
+        }
+      });
+      optsEl.appendChild(btn);
+    });
+
+    const spark = ex.weekend_spark || {};
+    document.getElementById("spark-title").textContent = spark.title || "";
+    const stepsEl = document.getElementById("spark-steps");
+    stepsEl.innerHTML = (spark.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+
+    loadingEl.classList.add("hidden");
+    contentEl.classList.remove("hidden");
+  }
+
+  async function submitCustomIdea() {
+    const input = document.getElementById("custom-idea-input");
+    const replyEl = document.getElementById("mentor-reply");
+    const btn = document.getElementById("send-idea-btn");
+    const idea = input.value.trim();
+    if (!idea) return;
+
+    btn.disabled = true;
+    btn.textContent = "...";
+
+    const res = await fetch(evaluateUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+      body: JSON.stringify({ idea, title: (currentEx && currentEx.title) || "" }),
+    });
+    const data = await res.json();
+    btn.disabled = false;
+    btn.textContent = isPL ? "Wyślij" : "Send";
+
+    if (data.ok) {
+      replyEl.textContent = "🤖 " + data.reply;
+      replyEl.classList.remove("hidden");
+      addXP(data.xp_bonus || 35);
+      input.value = "";
+    }
+  }
+
+  async function commitProject() {
+    if (committed) return;
+    const btn = document.getElementById("commit-btn");
+    const countEl = document.getElementById("builders-count");
+    const res = await fetch(commitUrl, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrfToken },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      committed = true;
+      countEl.textContent = data.builders_count;
+      btn.className = "w-full mt-2 py-3 rounded-xl font-black text-sm tracking-wide bg-emerald-500/20 border border-emerald-400 text-emerald-200";
+      btn.textContent = isPL ? "✅ Misja przyjęta — odpal narzędzia poniżej!" : "✅ Challenge Accepted — Open Tools Below!";
+      addXP(100);
+      window.flashMotivation(
+        isPL ? "+100 XP! Kliknij dowolne narzędzie z listy poniżej i zacznij tworzyć!" : "+100 XP! Tap any starter tool below and start building!",
+        "🎉"
+      );
+    }
+  }
+
+  xpBadge.textContent = `${xp} XP`;
+  if (motivations.length) {
+    document.getElementById("motivation-text").textContent = motivations[0];
+  }
+  loadExercise(1);
+</script>
+{% endblock %}

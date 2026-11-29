@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PB Maker Match</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { overscroll-behavior: none; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .card-transition { transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.28s ease; }
+    .swipe-card { touch-action: none; }
+    @keyframes floatPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+      25% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+    }
+    .float-pop { animation: floatPop 0.72s cubic-bezier(.22,1,.36,1) forwards; }
+    @keyframes slideUpIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up-in { animation: slideUpIn 0.32s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.3s ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-[100dvh] flex flex-col justify-between overflow-x-hidden antialiased">
+
+  <!-- Soft Ambient Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-28 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+    <div class="absolute bottom-10 -right-24 w-80 h-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="w-full max-w-lg mx-auto px-5 pt-4 pb-2 flex items-center justify-between gap-2">
+    <a href="{% url 'profile_select' %}" class="flex items-center gap-2.5 font-extrabold tracking-tight text-lg text-white">
+      <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black">PB</span>
+      <span>Maker Match</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'all_majors' %}"
+         class="px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition">
+        {% if lang == 'pl' %}🎓 Kierunki{% else %}🎓 Majors{% endif %}
+      </a>
+      <a href="{% url 'toggle_lang' %}"
+         class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+        {% if lang == 'pl' %}🇵🇱 PL → EN{% else %}🇬🇧 EN → PL{% endif %}
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-5 py-2 flex flex-col justify-center">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Fixed Bottom Motivational Dock -->
+  <footer class="w-full max-w-lg mx-auto px-5 pb-4 pt-2 sticky bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent">
+    <div id="motivation-dock" class="bg-slate-900 border border-emerald-500/40 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg shadow-emerald-950/40 transition-all duration-300">
+      <span id="motivation-icon" class="text-xl shrink-0">⚡</span>
+      <p id="motivation-text" class="text-sm text-emerald-100 font-semibold leading-snug transition-opacity duration-200">
+        {% if lang == 'pl' %}Zbuduj coś małego jeszcze w ten weekend.{% else %}Build something tiny this weekend.{% endif %}
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    window.flashMotivation = function(customText, icon = "🚀") {
+      const textEl = document.getElementById("motivation-text");
+      const iconEl = document.getElementById("motivation-icon");
+      const dock = document.getElementById("motivation-dock");
+      if (!textEl) return;
+      textEl.style.opacity = "0";
+      dock.classList.add("border-amber-400", "scale-[1.01]");
+      setTimeout(() => {
+        textEl.textContent = customText;
+        iconEl.textContent = icon;
+        textEl.style.opacity = "1";
+      }, 150);
+      setTimeout(() => {
+        dock.classList.remove("border-amber-400", "scale-[1.01]");
+      }, 950);
+    };
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

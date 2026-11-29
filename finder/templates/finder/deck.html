@@ -1,0 +1,311 @@
+{% extends "finder/base.html" %}
+
+{% block content %}
+<div class="w-full flex flex-col items-center relative select-none">
+  <div id="pop-layer" class="pointer-events-none fixed inset-0 z-50"></div>
+
+  <!-- Profile Pill & Progress -->
+  <div class="w-full mb-3 space-y-2">
+    <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+      <a href="{% url 'profile_select' %}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-200 hover:border-emerald-400 transition">
+        <span>{{ profile_emoji }}</span>
+        <span class="truncate max-w-[175px]">{{ profile_name }}</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <span id="streak-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-black text-xs">🔥 0x</span>
+        <span id="counter" class="font-mono text-slate-200">1 / {{ total_cards }}</span>
+      </div>
+    </div>
+
+    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-300 transition-all duration-300" style="width: 5%"></div>
+    </div>
+  </div>
+
+  <!-- Live Trait Pulse Chips -->
+  <div id="trait-bar" class="w-full flex flex-wrap justify-center gap-1.5 mb-2.5"></div>
+
+  <!-- Dynamic Adaptive Reason Banner -->
+  <div id="adaptive-banner" class="min-h-[26px] mb-2 text-center"></div>
+
+  <!-- Swipe Card Stage -->
+  <div id="card-stack" class="relative w-full h-[355px] sm:h-[385px] mb-5"></div>
+
+  <!-- Big Readable Action Buttons -->
+  <div class="flex items-center justify-center gap-6">
+    <button onclick="triggerSwipe('left')"
+            class="w-16 h-16 rounded-full bg-slate-900 border-2 border-rose-500/70 text-rose-400 text-2xl font-black active:scale-90 transition hover:bg-rose-500/15 shadow-lg"
+            title="Pass">✕</button>
+    <button onclick="triggerSwipe('up')"
+            class="w-14 h-14 rounded-full bg-slate-900 border-2 border-amber-400/80 text-amber-300 text-2xl font-black active:scale-90 transition hover:bg-amber-400/15 shadow-lg"
+            title="Obsessed 2x">🔥</button>
+    <button onclick="triggerSwipe('right')"
+            class="w-16 h-16 rounded-full bg-slate-900 border-2 border-emerald-400/80 text-emerald-400 text-2xl font-black active:scale-90 transition hover:bg-emerald-400/15 shadow-lg"
+            title="Build it!">✓</button>
+  </div>
+</div>
+
+{{ first_card_json|json_script:"first-card-data" }}
+{{ initial_scores_json|json_script:"initial-scores" }}
+{{ trait_labels_json|json_script:"trait-labels" }}
+{{ motivations_json|json_script:"motivations-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentCard = JSON.parse(document.getElementById("first-card-data").textContent);
+  const liveScores = JSON.parse(document.getElementById("initial-scores").textContent);
+  const traitLabels = JSON.parse(document.getElementById("trait-labels").textContent);
+  const motivations = JSON.parse(document.getElementById("motivations-data").textContent);
+  const totalCards = {{ total_cards }};
+  const csrfToken = "{{ csrf_token }}";
+  const isPL = "{{ lang }}" === "pl";
+
+  let swipedCount = 0;
+  let quoteIndex = 0;
+  let buildStreak = 0;
+  let isAnimating = false;
+
+  const stackEl = document.getElementById("card-stack");
+  const counterEl = document.getElementById("counter");
+  const progressEl = document.getElementById("progress-bar");
+  const motivationEl = document.getElementById("motivation-text");
+  const traitBarEl = document.getElementById("trait-bar");
+  const streakPillEl = document.getElementById("streak-pill");
+  const adaptiveBannerEl = document.getElementById("adaptive-banner");
+  const popLayer = document.getElementById("pop-layer");
+
+  function renderTraitBar(boostedKeys = []) {
+    traitBarEl.innerHTML = Object.entries(traitLabels).map(([key, label]) => {
+      const val = liveScores[key] || 0;
+      const active = val > 1.5;
+      const justBoosted = boostedKeys.includes(key);
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-bold border transition-all duration-300 ${
+        justBoosted
+          ? "bg-emerald-400 text-slate-950 border-emerald-300 scale-110"
+          : active
+            ? "bg-emerald-500/20 text-emerald-200 border-emerald-500/50"
+            : "bg-slate-900 text-slate-400 border-slate-800"
+      }">${label}</span>`;
+    }).join("");
+  }
+
+  function spawnPop(text, colorClass) {
+    const pop = document.createElement("div");
+    pop.className = `float-pop fixed left-1/2 top-1/2 font-black text-2xl drop-shadow-lg ${colorClass}`;
+    pop.textContent = text;
+    popLayer.appendChild(pop);
+    setTimeout(() => pop.remove(), 750);
+  }
+
+  function rotateMotivation() {
+    if (!motivations.length) return;
+    motivationEl.style.opacity = "0";
+    setTimeout(() => {
+      motivationEl.textContent = motivations[quoteIndex % motivations.length];
+      motivationEl.style.opacity = "1";
+      quoteIndex++;
+    }, 150);
+  }
+
+  function renderCard(card) {
+    stackEl.innerHTML = "";
+    if (!card) {
+      stackEl.innerHTML = `<div class="h-full flex items-center justify-center text-slate-300 text-base text-center p-6 rounded-3xl border border-slate-800 bg-slate-900">Run <code>./run.sh --reseed</code> to load cards.</div>`;
+      return;
+    }
+
+    if (card.reason) {
+      adaptiveBannerEl.innerHTML = `<span class="inline-block px-3 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold slide-up-in">${card.reason}</span>`;
+    } else {
+      adaptiveBannerEl.innerHTML = "";
+    }
+
+    const backCard = document.createElement("div");
+    backCard.className = "absolute inset-0 rounded-3xl bg-slate-900/70 border border-slate-800 scale-95 translate-y-3 z-10 pointer-events-none";
+    stackEl.appendChild(backCard);
+
+    const isBoss = card.type === "boss";
+    const isFollowup = card.type === "followup";
+    const isVibe = card.type === "vibe";
+
+    const cardTheme = isBoss
+      ? "from-slate-900 via-slate-900 to-amber-950/80 border-amber-400/65"
+      : isFollowup
+        ? "from-slate-900 via-slate-900 to-cyan-950/80 border-cyan-400/60"
+        : isVibe
+          ? "from-slate-900 via-slate-900 to-indigo-950/80 border-indigo-400/55"
+          : "from-slate-900 via-slate-900 to-emerald-950/80 border-emerald-400/55";
+
+    const tagTheme = isBoss
+      ? "bg-amber-500/20 text-amber-200"
+      : isFollowup
+        ? "bg-cyan-500/20 text-cyan-200"
+        : isVibe
+          ? "bg-indigo-500/20 text-indigo-200"
+          : "bg-emerald-500/20 text-emerald-200";
+
+    const el = document.createElement("div");
+    el.className = `swipe-card absolute inset-0 rounded-3xl p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-br border shadow-2xl cursor-grab active:cursor-grabbing z-20 slide-up-in ${cardTheme}`;
+    el.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide ${tagTheme}">${card.tag}</span>
+        <span class="text-xs text-slate-400 font-mono font-bold">Tier ${card.tier} • #${swipedCount + 1}</span>
+      </div>
+
+      <div class="text-center my-auto px-1 space-y-3">
+        <div class="text-6xl">${card.emoji}</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold leading-snug text-white">${card.prompt}</h2>
+        <p class="text-sm sm:text-base text-slate-300 font-medium leading-relaxed">${card.subtext}</p>
+      </div>
+
+      <div class="stamp-badge absolute top-14 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-xl border-2 text-sm font-black uppercase tracking-widest opacity-0 pointer-events-none"></div>
+
+      <div class="flex justify-between text-xs text-slate-400 font-bold uppercase tracking-wider pt-2 border-t border-slate-800/80">
+        <span>← Pass</span>
+        <span>↑ ${isPL ? "Sztos 2x" : "Love 2x"}</span>
+        <span>${isPL ? "Chcę to!" : "Build it!"} →</span>
+      </div>
+    `;
+
+    attachDrag(el, card);
+    stackEl.appendChild(el);
+
+    counterEl.textContent = `${Math.min(swipedCount + 1, totalCards)} / ${totalCards}`;
+    progressEl.style.width = `${Math.max(6, (swipedCount / totalCards) * 100)}%`;
+  }
+
+  function attachDrag(el, card) {
+    let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
+    const stamp = el.querySelector(".stamp-badge");
+
+    el.addEventListener("pointerdown", (e) => {
+      if (isAnimating) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0; dy = 0;
+      el.setPointerCapture(e.pointerId);
+      el.classList.remove("card-transition");
+    });
+
+    el.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      el.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.045}deg)`;
+
+      if (dx > 40) {
+        stamp.textContent = isPL ? "CHCĘ TO!" : "BUILD IT!";
+        stamp.className = "stamp-badge absolute top-14 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-xl border-2 border-emerald-400 text-emerald-200 bg-emerald-950/90 text-sm font-black";
+        stamp.style.opacity = Math.min(1, dx / 90);
+      } else if (dx < -40) {
+        stamp.textContent = "PASS";
+        stamp.className = "stamp-badge absolute top-14 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-xl border-2 border-rose-400 text-rose-200 bg-rose-950/90 text-sm font-black";
+        stamp.style.opacity = Math.min(1, -dx / 90);
+      } else if (dy < -45) {
+        stamp.textContent = isPL ? "🔥 SZTOS 2X!" : "🔥 OBSESSED!";
+        stamp.className = "stamp-badge absolute top-14 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-xl border-2 border-amber-400 text-amber-200 bg-amber-950/90 text-sm font-black";
+        stamp.style.opacity = Math.min(1, -dy / 90);
+      } else {
+        stamp.style.opacity = 0;
+      }
+    });
+
+    const onEnd = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      if (dx > 80) completeSwipe(el, card, "right");
+      else if (dx < -80) completeSwipe(el, card, "left");
+      else if (dy < -80) completeSwipe(el, card, "up");
+      else {
+        el.classList.add("card-transition");
+        el.style.transform = "";
+        stamp.style.opacity = 0;
+      }
+      dx = dy = 0;
+    };
+
+    el.addEventListener("pointerup", onEnd);
+    el.addEventListener("pointercancel", onEnd);
+  }
+
+  function triggerSwipe(direction) {
+    if (isAnimating || !currentCard) return;
+    const topCard = stackEl.querySelector(".z-20");
+    if (!topCard) return;
+    completeSwipe(topCard, currentCard, direction);
+  }
+
+  async function completeSwipe(el, card, direction) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    el.classList.add("card-transition");
+    const fly = {
+      right: "translate(420px, 40px) rotate(22deg)",
+      left: "translate(-420px, 40px) rotate(-22deg)",
+      up: "translate(0px, -500px) scale(1.05)",
+    };
+    el.style.transform = fly[direction];
+    el.style.opacity = "0";
+
+    if (direction === "up") {
+      buildStreak++;
+      spawnPop("🔥 2X BOOST!", "text-amber-300");
+    } else if (direction === "right") {
+      buildStreak++;
+      spawnPop("⚡ +1 BUILD!", "text-emerald-300");
+    } else {
+      buildStreak = 0;
+    }
+
+    if (buildStreak >= 2) {
+      streakPillEl.textContent = `🔥 ${buildStreak}x`;
+      streakPillEl.classList.remove("hidden");
+    } else {
+      streakPillEl.classList.add("hidden");
+    }
+
+    const res = await fetch("{% url 'swipe' %}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+      body: JSON.stringify({ card_id: card.id, direction }),
+    });
+    const data = await res.json();
+
+    const boosted = [];
+    if (data.scores) {
+      for (const [k, v] of Object.entries(data.scores)) {
+        if (v > (liveScores[k] || 0)) boosted.push(k);
+        liveScores[k] = v;
+      }
+    }
+    swipedCount = data.swiped || swipedCount + 1;
+    renderTraitBar(boosted);
+    rotateMotivation();
+
+    setTimeout(() => {
+      isAnimating = false;
+      if (data.done) {
+        progressEl.style.width = "100%";
+        window.location.href = "{% url 'results' %}";
+      } else {
+        currentCard = data.next_card;
+        renderCard(currentCard);
+      }
+    }, 220);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") triggerSwipe("right");
+    if (e.key === "ArrowLeft") triggerSwipe("left");
+    if (e.key === "ArrowUp") triggerSwipe("up");
+  });
+
+  renderTraitBar();
+  rotateMotivation();
+  renderCard(currentCard);
+</script>
+{% endblock %}

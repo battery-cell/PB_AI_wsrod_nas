@@ -1,0 +1,78 @@
+{% extends "finder/base.html" %}
+
+{% block content %}
+<div class="w-full space-y-5 slide-up-in">
+  <div class="text-center space-y-2">
+    <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+      {% if lang == 'pl' %}Pula {{ total_pool }} wyzwań • Adaptacyjny test{% else %}{{ total_pool }}-Card Pool • Adaptive Match{% endif %}
+    </span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+      {% if lang == 'pl' %}Na jakim profilu jesteś w szkole?{% else %}What's your high school profile?{% endif %}
+    </h1>
+    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+      {% if lang == 'pl' %}
+        Dopasujemy pytania w talii, zadanie AI oraz listę narzędzi startowych pod Twój poziom.
+      {% else %}
+        We'll adapt your swipe deck, final AI lab challenge, and starter tools to your background.
+      {% endif %}
+    </p>
+  </div>
+
+  <form method="post" action="{% url 'set_profile' %}" class="space-y-4">
+    {% csrf_token %}
+
+    <!-- Deck Length Picker -->
+    <div class="rounded-2xl p-3 bg-slate-900/90 border border-slate-800 space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 text-center">
+        {% if lang == 'pl' %}Ile kart chcesz przejść z puli {{ total_pool }}?{% else %}How many cards from the {{ total_pool }}-card pool?{% endif %}
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="cursor-pointer">
+          <input type="radio" name="deck_length" value="12" class="peer sr-only" {% if selected_len == 12 %}checked{% endif %}>
+          <div class="text-center py-2 px-2 rounded-xl bg-slate-950 border border-slate-800 peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-checked:border-emerald-300 text-xs font-extrabold text-slate-300 transition">
+            ⚡ 12 {% if lang == 'pl' %}Sprint{% else %}Sprint{% endif %}
+          </div>
+        </label>
+        <label class="cursor-pointer">
+          <input type="radio" name="deck_length" value="20" class="peer sr-only" {% if selected_len == 20 %}checked{% endif %}>
+          <div class="text-center py-2 px-2 rounded-xl bg-slate-950 border border-slate-800 peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-checked:border-emerald-300 text-xs font-extrabold text-slate-300 transition">
+            🔥 20 {% if lang == 'pl' %}Deep{% else %}Deep{% endif %}
+          </div>
+        </label>
+        <label class="cursor-pointer">
+          <input type="radio" name="deck_length" value="30" class="peer sr-only" {% if selected_len == 30 %}checked{% endif %}>
+          <div class="text-center py-2 px-2 rounded-xl bg-slate-950 border border-slate-800 peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-checked:border-emerald-300 text-xs font-extrabold text-slate-300 transition">
+            👑 30 {% if lang == 'pl' %}Pro{% else %}Pro{% endif %}
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Profile Cards -->
+    <div class="space-y-2.5">
+      {% for p in profiles %}
+        <button type="submit" name="profile" value="{{ p.key }}"
+                class="group w-full text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border border-slate-700/90 hover:border-emerald-400 transition-all active:scale-[0.98] flex items-center gap-4 shadow-md">
+          <span class="text-3xl shrink-0 group-hover:scale-110 transition-transform">{{ p.emoji }}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-base font-extrabold text-white leading-snug">{{ p.name }}</div>
+            <div class="text-sm text-slate-300 mt-0.5 leading-snug">{{ p.desc }}</div>
+          </div>
+          <span class="text-emerald-400 font-black text-lg group-hover:translate-x-1 transition-transform">→</span>
+        </button>
+      {% endfor %}
+    </div>
+  </form>
+</div>
+
+{{ motivations_json|json_script:"motivations-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const motivations = JSON.parse(document.getElementById("motivations-data").textContent);
+  if (motivations.length) {
+    document.getElementById("motivation-text").textContent = motivations[0];
+  }
+</script>
+{% endblock %}

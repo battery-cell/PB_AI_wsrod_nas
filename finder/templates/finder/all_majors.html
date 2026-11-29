@@ -1,0 +1,67 @@
+{% extends "finder/base.html" %}
+
+{% block content %}
+<div class="w-full py-2 space-y-4 slide-up-in">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-black text-white">
+      🎓 {% if lang == 'pl' %}Kierunki Tech na PB{% else %}PB Tech Majors{% endif %}
+    </h1>
+    <a href="{% url 'profile_select' %}" class="text-sm font-bold text-emerald-400 hover:underline">
+      ← {% if lang == 'pl' %}Start{% else %}Home{% endif %}
+    </a>
+  </div>
+
+  <!-- Faculty Filter Pills -->
+  <div class="grid grid-cols-4 gap-2">
+    <button onclick="filterFaculty('ALL', this)" class="fac-btn py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition">
+      {% if lang == 'pl' %}Wszystkie{% else %}All{% endif %}
+    </button>
+    <button onclick="filterFaculty('WI', this)" class="fac-btn py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-slate-700 transition">WI</button>
+    <button onclick="filterFaculty('WE', this)" class="fac-btn py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-slate-700 transition">WE</button>
+    <button onclick="filterFaculty('WM', this)" class="fac-btn py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-slate-700 transition">WM</button>
+  </div>
+
+  <!-- Major Cards -->
+  <div class="space-y-2.5 max-h-[60dvh] overflow-y-auto pr-1">
+    {% for m in majors %}
+      <a href="{% url 'ai_exercise' m.slug %}" data-faculty="{{ m.faculty }}"
+         class="major-card block rounded-2xl p-4 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-400/60 transition">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-3xl shrink-0">{{ m.emoji }}</span>
+            <div class="min-w-0">
+              <div class="text-base font-extrabold text-white truncate">{{ m.name }}</div>
+              <div class="text-xs text-slate-300 font-semibold">{{ m.faculty }} • {{ m.archetype }}</div>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-black shrink-0">
+            🤖 {% if lang == 'pl' %}Zadanie AI{% else %}AI Task{% endif %} →
+          </span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+{{ motivations_json|json_script:"motivations-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const motivations = JSON.parse(document.getElementById("motivations-data").textContent);
+  if (motivations.length) {
+    document.getElementById("motivation-text").textContent = motivations[Math.floor(Math.random() * motivations.length)];
+  }
+
+  function filterFaculty(fac, clickedBtn) {
+    document.querySelectorAll(".fac-btn").forEach((b) => {
+      b.className = "fac-btn py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-slate-700 transition";
+    });
+    clickedBtn.className = "fac-btn py-2 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition";
+
+    document.querySelectorAll(".major-card").forEach((card) => {
+      card.classList.toggle("hidden", fac !== "ALL" && card.dataset.faculty !== fac);
+    });
+  }
+</script>
+{% endblock %}
