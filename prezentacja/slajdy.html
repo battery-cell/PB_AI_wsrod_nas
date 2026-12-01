@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PB Maker Match v5 — Prezentacja Wideo (Slajdy)</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.14);
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-dim: rgba(251, 113, 133, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    code, .mono {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Ambient Glows matching app design */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .glow-1 {
+      position: absolute;
+      top: -120px;
+      left: -100px;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
+      filter: blur(40px);
+    }
+    .glow-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -120px;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.16), transparent 70%);
+      filter: blur(40px);
+    }
+
+    /* Slide Container */
+    .deck {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 4.5vh 6vw 8vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(.22,1,.36,1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Top Brand Bar */
+    .brand-bar {
+      position: fixed;
+      top: 24px;
+      left: 6vw;
+      right: 6vw;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .pb-badge {
+      background: var(--emerald);
+      color: #020617;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .slide-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Typography */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      width: fit-content;
+      margin-bottom: 18px;
+    }
+    .pill-emerald { background: var(--emerald-dim); border: 1px solid rgba(52, 211, 153, 0.45); color: var(--emerald); }
+    .pill-cyan { background: var(--cyan-dim); border: 1px solid rgba(34, 211, 238, 0.45); color: var(--cyan); }
+    .pill-amber { background: var(--amber-dim); border: 1px solid rgba(251, 191, 36, 0.45); color: var(--amber); }
+
+    h1 {
+      font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-size: clamp(1.9rem, 3.4vw, 3rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 24px;
+    }
+    .gradient-text {
+      background: linear-gradient(95deg, var(--emerald), var(--cyan), var(--amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+      color: #cbd5e1;
+      line-height: 1.5;
+      max-width: 820px;
+    }
+
+    /* Cards & Grids */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 34px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .card-emerald { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(145deg, rgba(6, 78, 59, 0.35), rgba(15, 23, 42, 0.92)); }
+    .card-cyan { border-color: rgba(34, 211, 238, 0.45); background: linear-gradient(145deg, rgba(8, 51, 68, 0.35), rgba(15, 23, 42, 0.92)); }
+    .card-amber { border-color: rgba(251, 191, 36, 0.45); background: linear-gradient(145deg, rgba(69, 26, 3, 0.32), rgba(15, 23, 42, 0.92)); }
+    .card-rose { border-color: rgba(251, 113, 133, 0.4); background: linear-gradient(145deg, rgba(76, 5, 25, 0.32), rgba(15, 23, 42, 0.92)); }
+
+    .stat-num {
+      font-size: clamp(2rem, 3.2vw, 2.9rem);
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 14px;
+    }
+    .list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .tag {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+    }
+    .tag-emerald { color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); }
+    .tag-cyan { color: var(--cyan); border-color: rgba(34, 211, 238, 0.4); }
+    .tag-amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .code-box {
+      background: #020617;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: var(--emerald);
+      font-size: 1.05rem;
+      margin-top: 14px;
+    }
+
+    /* Progress bar & HUD */
+    .progress-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.15);
+      z-index: 20;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--amber));
+      transition: width 0.3s ease;
+    }
+
+    .hud {
+      position: fixed;
+      bottom: 18px;
+      right: 28px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.25s ease;
+    }
+    .hud.hidden-hud { opacity: 0; pointer-events: none; }
+    .hud button {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .hud button:hover { border-color: var(--emerald); color: var(--emerald); }
+
+    .notes-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 6vw;
+      max-width: 62vw;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      color: #fef3c7;
+      display: none;
+    }
+    .notes-bar.show { display: block; }
+
+    @media (max-width: 960px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .slide { overflow-y: auto; justify-content: flex-start; padding-top: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+  </div>
+
+  <header class="brand-bar">
+    <div class="brand-left">
+      <span class="pb-badge">PB</span>
+      <span>Maker Match v5</span>
+    </div>
+    <div class="slide-meta mono" id="slide-counter">1 / 6</div>
+  </header>
+
+  <main class="deck">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-note="[00:00–00:08] Plansza tytułowa. Hook: Wybór studiów technicznych często przeraża...">
+      <div class="pill pill-emerald">⚡ Politechnika Białostocka • AI wśród nas</div>
+      <h1>PB Maker Match <span class="gradient-text">v5</span></h1>
+      <p class="subtitle">
+        Mobilna aplikacja z adaptacyjną talią kart i <strong>Laboratorium AI „Teach Before Testing”</strong>, która pomaga uczniom szkół średnich odkryć kierunki techniczne PB — od zera i bez stresu.
+      </p>
+
+      <div class="grid-4">
+        <div class="card card-emerald">
+          <div class="stat-num" style="color: var(--emerald);">126</div>
+          <div class="stat-label">Adaptacyjnych kart swipe (6 cech × 3 tiery)</div>
+        </div>
+        <div class="card card-cyan">
+          <div class="stat-num" style="color: var(--cyan);">11</div>
+          <div class="stat-label">Kierunków z 3 wydziałów PB (WI • WE • WM)</div>
+        </div>
+        <div class="card card-amber">
+          <div class="stat-num" style="color: var(--amber);">20 s</div>
+          <div class="stat-label">Ściągawka od zera zanim rozwiążesz zadanie AI</div>
+        </div>
+        <div class="card">
+          <div class="stat-num" style="color: #fff;">PL / EN</div>
+          <div class="stat-label">Live Gemini 2.5 Flash + pełny tryb offline</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM VS SOLUTION -->
+    <section class="slide" data-note="[00:08–00:20] Kontrast: trudne sylabusy i obawy ucznia vs PB Maker Match v5.">
+      <div class="pill pill-amber">🎯 Problem i rozwiązanie</div>
+      <h2>Dlaczego uczniowie boją się studiów technicznych?</h2>
+
+      <div class="grid-2">
+        <div class="card card-rose">
+          <h3 style="font-size: 1.35rem; color: var(--rose); margin-bottom: 8px;">❌ Jak jest dzisiaj</h3>
+          <ul class="list">
+            <li><span>📄</span><span>Sylabusy pełne żargonu, z których trudno wyczuć klimat kierunku.</span></li>
+            <li><span>😰</span><span>Bariera wejścia: „nie umiem jeszcze kodować ani lutować, więc odpadam”.</span></li>
+            <li><span>💤</span><span>Długie, statyczne testy zawodowe kończące się samą nazwą kierunku.</span></li>
+            <li><span>🤷</span><span>Brak konkretnego pierwszego kroku, który można zrobić jeszcze w ten weekend.</span></li>
+          </ul>
+        </div>
+
+        <div class="card card-emerald">
+          <h3 style="font-size: 1.35rem; color: var(--emerald); margin-bottom: 8px;">✅ Jak robi to PB Maker Match v5</h3>
+          <ul class="list">
+            <li><span>🔥</span><span><strong>Adaptacyjny Swipe:</strong> szybkie karty reagujące na wybory (eskalacja do Boss Level lub pivot).</span></li>
+            <li><span>🌱</span><span><strong>Teach Before Testing:</strong> 20-sekundowa ściągawka, słowniczek i tłumaczenie linijka po linijce.</span></li>
+            <li><span>🤖</span><span><strong>AI Mentor + ELI5:</strong> Google Gemini tłumaczy najprościej jak się da i ocenia własne pomysły.</span></li>
+            <li><span>🛠️</span><span><strong>Aktywacja:</strong> 15-minutowy mikro-projekt, darmowe symulatory i koła naukowe PB.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: USER FLOW -->
+    <section class="slide" data-note="[00:20–01:10] Ścieżka użytkownika w 4 krokach (można użyć jako planszę wprowadzającą do dema).">
+      <div class="pill pill-cyan">🚀 Ścieżka użytkownika</div>
+      <h2>Od wyboru profilu do pierwszego projektu w 3 minuty</h2>
+
+      <div class="grid-4" style="margin-top: 12px;">
+        <div class="card">
+          <div class="step-num" style="background: var(--emerald-dim); color: var(--emerald);">1</div>
+          <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Profil szkolny</h3>
+          <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.45;">
+            4 profile (Mat-Inf, Mat-Fiz, Technikum, Inny profil — wchodzę w Tech!) + tryb <strong>12 / 20 / 30 kart</strong>.
+          </p>
+        </div>
+
+        <div class="card card-cyan">
+          <div class="step-num" style="background: var(--cyan-dim); color: var(--cyan);">2</div>
+          <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Adaptacyjny Swipe</h3>
+          <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.45;">
+            <strong>← Pass</strong> zmienia dziedzinę, <strong>→ Chcę to!</strong> eskaluje poziom (Tier 1→2→3), <strong>↑ Sztos 2x</strong> daje podwójny boost.
+          </p>
+        </div>
+
+        <div class="card card-emerald">
+          <div class="step-num" style="background: var(--emerald-dim); color: var(--emerald);">3</div>
+          <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Podium TOP 3</h3>
+          <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.45;">
+            Znormalizowany iloczyn skalarny wyłania TOP 3 kierunki PB z archetypem, technologiami i procentem dopasowania.
+          </p>
+        </div>
+
+        <div class="card card-amber">
+          <div class="step-num" style="background: var(--amber-dim); color: var(--amber);">4</div>
+          <h3 style="font-size: 1.15rem; margin-bottom: 8px;">AI Lab + Projekt</h3>
+          <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.45;">
+            Spersonalizowane mini-laboratorium, AI Mentor, punkty XP, 15-min projekt na weekend i darmowe narzędzia.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: 11 MAJORS & MATCHING -->
+    <section class="slide" data-note="[01:10–01:30] 11 kierunków z 3 wydziałów PB + 6 cech + algorytm dopasowania.">
+      <div class="pill pill-emerald">🎓 Zakres Politechniki Białostockiej</div>
+      <h2>11 kierunków z 3 wydziałów i 6 cech inżynierskich</h2>
+
+      <div class="grid-3">
+        <div class="card card-emerald">
+          <h3 style="color: var(--emerald); margin-bottom: 10px;">WI • Wydział Informatyki (4)</h3>
+          <ul class="list">
+            <li><span>💻</span><span>Informatyka</span></li>
+            <li><span>🕵️</span><span>Cyberbezpieczeństwo</span></li>
+            <li><span>🧠</span><span>Data Science</span></li>
+            <li><span>📐</span><span>Matematyka stosowana</span></li>
+          </ul>
+        </div>
+
+        <div class="card card-cyan">
+          <h3 style="color: var(--cyan); margin-bottom: 10px;">WE • Wydział Elektryczny (5)</h3>
+          <ul class="list">
+            <li><span>🔌</span><span>Elektronika i telekomunikacja</span></li>
+            <li><span>🏭</span><span>Cyfryzacja przemysłu</span></li>
+            <li><span>🚗</span><span>Elektromobilność</span></li>
+            <li><span>⚡</span><span>Elektrotechnika (+ dualne)</span></li>
+            <li><span>☀️</span><span>Ekoenergetyka</span></li>
+          </ul>
+        </div>
+
+        <div class="card card-amber">
+          <h3 style="color: var(--amber); margin-bottom: 10px;">WM • Wydział Mechaniczny (2)</h3>
+          <ul class="list">
+            <li><span>🤖</span><span>Automatyka i robotyka</span></li>
+            <li><span>🦾</span><span>Mechatronika</span></li>
+          </ul>
+          <div class="code-box mono" style="font-size: 0.9rem; margin-top: 22px;">
+            score = (u · w) / ||w||<br>
+            <span style="color: var(--muted); font-size: 0.8rem;">skalowane do 58% – 99% TOP 3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tag-row" style="margin-top: 22px; justify-content: center;">
+        <span class="tag tag-emerald">💻 Kod (21 kart)</span>
+        <span class="tag tag-cyan">🔌 Sprzęt (21 kart)</span>
+        <span class="tag tag-amber">🤖 Roboty (21 kart)</span>
+        <span class="tag tag-emerald">🛡️ Cyber (21 kart)</span>
+        <span class="tag tag-cyan">🧠 AI / Matma (21 kart)</span>
+        <span class="tag tag-amber">⚡ Energia (21 kart)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: AI LAB & ARCHITECTURE -->
+    <section class="slide" data-note="[02:30–02:38] Architektura techniczna, Google GenAI SDK, offline fallback i tryb LAN.">
+      <div class="pill pill-cyan">⚙️ Architektura i bezpieczeństwo dema</div>
+      <h2>Lekki stos, silne AI i 100% niezawodności</h2>
+
+      <div class="grid-2">
+        <div class="card card-cyan">
+          <h3 style="font-size: 1.25rem; color: var(--cyan); margin-bottom: 6px;">🤖 5 warstw AI „Teach Before Testing”</h3>
+          <ul class="list">
+            <li><span>📘</span><span><strong>20-sekundowa ściągawka</strong> + <strong>Mini-słowniczek</strong> przed pytaniem.</span></li>
+            <li><span>🔍</span><span><strong>Tłumaczenie linijka po linijce</strong> kodu, schematu lub logu.</span></li>
+            <li><span>🧩</span><span><strong>Wytłumacz jeszcze prościej (ELI5)</strong> na analogii z życia.</span></li>
+            <li><span>📖</span><span><strong>Deep Explanation</strong> krok po kroku po każdej odpowiedzi.</span></li>
+            <li><span>💬</span><span><strong>AI Mentor</strong> oceniający własne pytania i pomysły (+XP).</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1.25rem; color: var(--emerald); margin-bottom: 6px;">🧱 Stos technologiczny</h3>
+          <div class="tag-row" style="margin-top: 10px; margin-bottom: 14px;">
+            <span class="tag tag-emerald">Python 3.10+ / Django 5+</span>
+            <span class="tag tag-cyan">Google GenAI SDK</span>
+            <span class="tag tag-cyan">gemini-2.5-flash (JSON)</span>
+            <span class="tag tag-amber">SQLite + seed_pb</span>
+            <span class="tag">Tailwind CSS</span>
+            <span class="tag">Vanilla JS (Pointer Events)</span>
+          </div>
+          <p style="color: #cbd5e1; font-size: 0.96rem; line-height: 1.5;">
+            Brak klucza API lub brak Wi-Fi? System automatycznie przełącza się na <strong>pełny tryb Demo/Fallback</strong> dla wszystkich 11 kierunków (PL &amp; EN).
+          </p>
+          <div class="code-box mono">
+            ./run.sh --lan &nbsp;<span style="color: var(--muted);"># start na 0.0.0.0:8000 dla telefonów w Wi-Fi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CLOSING CTA -->
+    <section class="slide" data-note="[02:38–02:45] Plansza końcowa i podziękowanie.">
+      <div class="pill pill-emerald">✨ Gotowe do działania</div>
+      <h1>Od pierwszej karty do <span class="gradient-text">pierwszego projektu</span> na PB.</h1>
+      <p class="subtitle" style="margin-bottom: 28px;">
+        „Każdy inżynier zaczynał od jednej mrugającej diody LED. Zacznij dzisiaj.”
+      </p>
+
+      <div class="grid-3">
+        <div class="card card-emerald">
+          <div style="font-size: 0.85rem; color: var(--emerald); font-weight: 800; text-transform: uppercase;">Uruchom lokalnie</div>
+          <div class="mono" style="margin-top: 8px; font-size: 1.05rem; color: #fff;">./run.sh</div>
+        </div>
+        <div class="card card-cyan">
+          <div style="font-size: 0.85rem; color: var(--cyan); font-weight: 800; text-transform: uppercase;">Testuj na telefonach</div>
+          <div class="mono" style="margin-top: 8px; font-size: 1.05rem; color: #fff;">./run.sh --lan</div>
+        </div>
+        <div class="card card-amber">
+          <div style="font-size: 0.85rem; color: var(--amber); font-weight: 800; text-transform: uppercase;">Politechnika Białostocka</div>
+          <div style="margin-top: 8px; font-size: 1.05rem; font-weight: 800; color: #fff;">PB Maker Match v5</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="notes-bar" id="notes-bar"></div>
+
+  <div class="hud" id="hud">
+    <button onclick="prevSlide()" title="Poprzedni slajd (←)">←</button>
+    <button onclick="nextSlide()" title="Następny slajd (→)">→</button>
+    <button onclick="toggleNotes()" title="Pokaż/ukryj notatki (N)">Notatki (N)</button>
+    <button onclick="toggleHud()" title="Ukryj pasek do nagrania OBS (H)">Ukryj (H)</button>
+    <button onclick="toggleFullscreen()" title="Pełny ekran (F)">Pełny ekran (F)</button>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width: 16.66%;"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counterEl = document.getElementById("slide-counter");
+    const progressEl = document.getElementById("progress-fill");
+    const notesEl = document.getElementById("notes-bar");
+    const hudEl = document.getElementById("hud");
+    let idx = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      counterEl.textContent = `${idx + 1} / ${slides.length}`;
+      progressEl.style.width = `${((idx + 1) / slides.length) * 100}%`;
+      notesEl.textContent = slides[idx].dataset.note || "";
+    }
+
+    function nextSlide() {
+      idx = Math.min(slides.length - 1, idx + 1);
+      render();
+    }
+
+    function prevSlide() {
+      idx = Math.max(0, idx - 1);
+      render();
+    }
+
+    function toggleNotes() {
+      notesEl.classList.toggle("show");
+    }
+
+    function toggleHud() {
+      hudEl.classList.toggle("hidden-hud");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === "n") {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === "h") {
+        toggleHud();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+====================================================================
+PB MAKER MATCH v5 — TEKST LEKTORA / TELEPROMPTER (~2 min 45 s)
+Tempo czytania: spokojne, energiczne (~135 słów/min)
+Oznaczenia: [PAUZA] = ok. 0,5 s | [DŁUGA PAUZA] = ok. 1 s
+====================================================================
+
+[00:00 — SCENA 1: HOOK I PROBLEM]
+Wybór studiów technicznych często przeraża. [PAUZA]
+Oficjalne opisy kierunków pełne są żargonu, a wielu uczniów myśli:
+„nie umiem jeszcze programować ani lutować — czy w ogóle się nadaję?”. [PAUZA]
+Dlatego stworzyliśmy PB Maker Match w wersji piątej —
+inteligentną aplikację webową, która pomaga uczniom szkół średnich
+odkryć kierunki na Politechnice Białostockiej
+i od razu poczuć, jak wyglądają prawdziwe laboratoria.
+[DŁUGA PAUZA]
+
+[00:20 — SCENA 2: ONBOARDING I PROFIL SZKOLNY]
+Wszystko zaczyna się od prostego onboardingu. [PAUZA]
+Uczeń wybiera swój profil szkolny —
+od Mat-Infu i technikum elektronicznego,
+aż po profile nietechniczne dla osób dopiero wchodzących w świat technologii —
+oraz długość sesji: szybki sprint dwunastu kart, tryb dwudziestu lub pełne trzydzieści kart. [PAUZA]
+Profil od razu konfiguruje początkowe wagi i sposób, w jaki będzie tłumaczyła sztuczna inteligencja.
+[DŁUGA PAUZA]
+
+[00:40 — SCENA 3: ADAPTACYJNA TALIA 126 KART]
+Zamiast nudnej ankiety mamy dynamiczną talię stu dwudziestu sześciu kart
+podzielonych na sześć cech inżynierskich i trzy poziomy trudności. [PAUZA]
+Każdy gest ma znaczenie: przesunięcie w prawo oznacza zainteresowanie
+i eskaluje temat na wyższy poziom, aż do kart Boss Level. [PAUZA]
+Przesunięcie w górę daje podwójny boost,
+a odrzucenie karty w lewo natychmiast zmienia dziedzinę,
+badając nieodkryte jeszcze obszary. [PAUZA]
+Na żywo pulsują wskaźniki cech, rośnie seria wyborów,
+a na dole rotują krótkie hasła motywacyjne.
+[DŁUGA PAUZA]
+
+[01:10 — SCENA 4: ALGORYTM I WYNIKI TOP 3]
+Po zakończeniu talii silnik oblicza znormalizowany iloczyn skalarny wektora cech ucznia
+dla jedenastu kierunków z trzech wydziałów Politechniki Białostockiej:
+Informatyki, Elektrycznego i Mechanicznego. [PAUZA]
+Uczeń otrzymuje podium TOP 3 z procentowym dopasowaniem,
+archetypem studenta i zestawem technologii. [PAUZA]
+Ale zamiast kończyć na wyniku,
+zapraszamy go od razu do praktycznego Laboratorium AI.
+[DŁUGA PAUZA]
+
+[01:30 — SCENA 5: LABORATORIUM AI „TEACH BEFORE TESTING”]
+To najważniejsza nowość wersji piątej —
+laboratorium zaprojektowane w filozofii „najpierw naucz, potem sprawdź”. [PAUZA]
+Nawet osoba z zerowym doświadczeniem dostaje najpierw
+dwudziestosekundową ściągawkę na analogiach z życia
+i mini-słowniczek pojęć. [PAUZA]
+Dopiero potem widzi realistyczne zadanie z pierwszego roku studiów. [PAUZA]
+Pod kodem lub schematem można jednym kliknięciem włączyć
+tłumaczenie linijka po linijce na ludzki język,
+odkryć podpowiedź albo poprosić AI o wyjaśnienie jeszcze prościej. [PAUZA]
+Po odpowiedzi system tłumaczy krok po kroku, dlaczego rozwiązanie działa,
+a wbudowany AI Mentor na modelu Google Gemini
+odpowiada na własne pomysły i pytania ucznia —
+z pełnym trybem offline jako niezawodnym zabezpieczeniem.
+[DŁUGA PAUZA]
+
+[02:10 — SCENA 6: MIKRO-PROJEKT, NARZĘDZIA, KATALOG I PL/EN]
+Żeby nie skończyło się tylko na teorii,
+każde zadanie zamyka piętnastominutowy mikro-projekt na weekend,
+lista w stu procentach darmowych narzędzi i symulatorów
+oraz przegląd kół naukowych Politechniki Białostockiej. [PAUZA]
+Jednym kliknięciem uczeń przyjmuje wyzwanie,
+a w górnym menu może przejrzeć katalog wszystkich jedenastu kierunków
+lub przełączyć całą aplikację — wraz z odpowiedziami AI — na język angielski.
+[DŁUGA PAUZA]
+
+[02:30 — SCENA 7: ARCHITEKTURA I ZAKOŃCZENIE]
+Aplikacja działa na lekkim stosie Django, SQLite i Google GenAI SDK,
+uruchamia się jedną komendą,
+a tryb LAN pozwala natychmiast testować ją na telefonach na stoisku lub w klasie. [PAUZA]
+PB Maker Match — bo każdy inżynier zaczynał od jednego, małego kroku. [PAUZA]
+Dziękujemy za uwagę!

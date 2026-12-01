@@ -1,0 +1,250 @@
+1
+00:00:00,550 --> 00:00:03,598
+Wybór studiów technicznych często przeraża.
+
+2
+00:00:03,548 --> 00:00:07,539
+Oficjalne opisy kierunków pełne są żargonu, a wielu
+uczniów myśli: nie
+
+3
+00:00:07,539 --> 00:00:11,131
+umiem jeszcze programować ani lutować — czy w ogóle się
+nadaję?
+
+4
+00:00:11,131 --> 00:00:14,717
+Dlatego stworzyliśmy PB Maker Match w wersji piątej —
+inteligentną
+
+5
+00:00:14,717 --> 00:00:18,629
+aplikację webową, która pomaga uczniom szkół średnich
+odkryć kierunki na
+
+6
+00:00:18,629 --> 00:00:22,324
+Politechnice Białostockiej i od razu poczuć, jak
+wyglądają prawdziwe
+
+7
+00:00:22,324 --> 00:00:22,976
+laboratoria.
+
+8
+00:00:24,290 --> 00:00:27,445
+Wszystko zaczyna się od prostego onboardingu.
+
+9
+00:00:27,395 --> 00:00:30,474
+Uczeń wybiera swój profil szkolny — od
+Mat-Infu i technikum
+
+10
+00:00:30,474 --> 00:00:34,283
+elektronicznego, aż po profile nietechniczne
+dla osób dopiero wchodzących
+
+11
+00:00:34,283 --> 00:00:37,936
+w świat technologii — oraz długość sesji:
+szybki sprint dwunastu kart,
+
+12
+00:00:37,936 --> 00:00:40,180
+tryb dwudziestu lub pełne trzydzieści kart.
+
+13
+00:00:40,180 --> 00:00:43,934
+Profil od razu konfiguruje początkowe wagi i
+sposób, w jaki będzie
+
+14
+00:00:43,934 --> 00:00:45,811
+tłumaczyła sztuczna inteligencja.
+
+15
+00:00:47,010 --> 00:00:50,724
+Zamiast nudnej ankiety mamy dynamiczną talię
+stu dwudziestu sześciu kart
+
+16
+00:00:50,724 --> 00:00:54,129
+podzielonych na sześć cech inżynierskich i
+trzy poziomy trudności.
+
+17
+00:00:54,079 --> 00:00:58,097
+Każdy gest ma znaczenie: przesunięcie w prawo
+oznacza zainteresowanie i
+
+18
+00:00:58,097 --> 00:01:01,210
+eskaluje temat na wyższy poziom, aż do kart
+Boss Level.
+
+19
+00:01:01,210 --> 00:01:04,764
+Przesunięcie w górę daje podwójny boost, a
+odrzucenie karty w lewo
+
+20
+00:01:04,764 --> 00:01:08,317
+natychmiast zmienia dziedzinę, badając
+nieodkryte jeszcze obszary.
+
+21
+00:01:08,317 --> 00:01:12,762
+Na żywo pulsują wskaźniki cech, rośnie seria
+wyborów, a na dole rotują
+
+22
+00:01:12,762 --> 00:01:14,412
+krótkie hasła motywacyjne.
+
+23
+00:01:15,610 --> 00:01:19,135
+Po zakończeniu talii silnik oblicza
+znormalizowany iloczyn skalarny
+
+24
+00:01:19,135 --> 00:01:22,398
+wektora cech ucznia dla jedenastu kierunków z
+trzech wydziałów
+
+25
+00:01:22,398 --> 00:01:26,134
+Politechniki Białostockiej: Informatyki,
+Elektrycznego i Mechanicznego.
+
+26
+00:01:26,084 --> 00:01:30,032
+Uczeń otrzymuje podium TOP 3 z procentowym
+dopasowaniem, archetypem
+
+27
+00:01:30,032 --> 00:01:31,917
+studenta i zestawem technologii.
+
+28
+00:01:31,917 --> 00:01:36,090
+Ale zamiast kończyć na wyniku, zapraszamy go
+od razu do praktycznego
+
+29
+00:01:36,090 --> 00:01:37,072
+Laboratorium AI.
+
+30
+00:01:38,290 --> 00:01:42,508
+To najważniejsza nowość wersji piątej —
+laboratorium zaprojektowane w
+
+31
+00:01:42,508 --> 00:01:45,014
+filozofii: najpierw naucz, potem sprawdź.
+
+32
+00:01:44,964 --> 00:01:48,825
+Nawet osoba z zerowym doświadczeniem dostaje
+najpierw dwudziestosekundową
+
+33
+00:01:48,825 --> 00:01:51,787
+ściągawkę na analogiach z życia i
+mini-słowniczek pojęć.
+
+34
+00:01:51,787 --> 00:01:55,752
+Dopiero potem widzi realistyczne zadanie z
+pierwszego roku studiów.
+
+35
+00:01:55,752 --> 00:01:59,263
+Pod kodem lub schematem można jednym
+kliknięciem włączyć tłumaczenie
+
+36
+00:01:59,263 --> 00:02:02,981
+linijka po linijce na ludzki język, odkryć
+podpowiedź albo poprosić AI o
+
+37
+00:02:02,981 --> 00:02:04,478
+wyjaśnienie jeszcze prościej.
+
+38
+00:02:04,478 --> 00:02:08,226
+Po odpowiedzi system tłumaczy krok po kroku,
+dlaczego rozwiązanie działa,
+
+39
+00:02:08,226 --> 00:02:11,973
+a wbudowany AI Mentor na modelu Google Gemini
+odpowiada na własne pomysły
+
+40
+00:02:11,973 --> 00:02:15,002
+i pytania ucznia — z pełnym trybem offline
+jako niezawodnym
+
+41
+00:02:15,002 --> 00:02:15,823
+zabezpieczeniem.
+
+42
+00:02:17,120 --> 00:02:20,105
+Żeby nie skończyło się tylko na teorii, każde
+zadanie zamyka
+
+43
+00:02:20,105 --> 00:02:23,388
+piętnastominutowy mikro-projekt na weekend,
+lista w stu procentach
+
+44
+00:02:23,388 --> 00:02:27,019
+darmowych narzędzi i symulatorów oraz
+przegląd kół naukowych Politechniki
+
+45
+00:02:27,019 --> 00:02:27,715
+Białostockiej.
+
+46
+00:02:27,665 --> 00:02:31,192
+Jednym kliknięciem uczeń przyjmuje wyzwanie,
+a w górnym menu może
+
+47
+00:02:31,192 --> 00:02:34,881
+przejrzeć katalog wszystkich jedenastu
+kierunków lub przełączyć całą
+
+48
+00:02:34,881 --> 00:02:37,974
+aplikację — wraz z odpowiedziami AI — na
+język angielski.
+
+49
+00:02:39,220 --> 00:02:43,226
+Aplikacja działa na lekkim stosie Django, SQLite i
+Google GenAI SDK,
+
+50
+00:02:43,226 --> 00:02:47,586
+uruchamia się jedną komendą, a tryb LAN pozwala
+natychmiast testować ją na
+
+51
+00:02:47,586 --> 00:02:49,649
+telefonach na stoisku lub w klasie.
+
+52
+00:02:49,599 --> 00:02:54,563
+PB Maker Match — bo każdy inżynier zaczynał od jednego,
+małego kroku.
+
+53
+00:02:54,563 --> 00:02:56,694
+Dziękujemy za uwagę!
